@@ -2,11 +2,11 @@
 // License: MIT
 //! OpenAlex institution.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use identifiers::InstitutionIdentifier;
 
-#[derive(PartialEq, Eq, Clone, Deserialize, Debug)]
+#[derive(PartialEq, Eq, Clone, Serialize, Deserialize, Debug)]
 /// Institution in the OpenAlex database.
 pub struct Institution {
     /// Unique identifier.

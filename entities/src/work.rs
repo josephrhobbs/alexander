@@ -2,13 +2,13 @@
 // License: MIT
 //! OpenAlex work (publication).
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use identifiers::WorkIdentifier;
 
 use crate::Authorship;
 
-#[derive(PartialEq, Eq, Clone, Deserialize, Debug)]
+#[derive(PartialEq, Eq, Clone, Serialize, Deserialize, Debug)]
 /// Work (publication) in the OpenAlex database.
 pub struct Work {
     /// Unique identifier.

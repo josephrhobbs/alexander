@@ -2,9 +2,9 @@
 // License: MIT
 //! Author identifier.
 
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::IdentifierError;
+use crate::{API_ROOT, IdentifierError};
 
 /// Author prefix.
 const PREFIX: char = 'A';
@@ -35,6 +35,19 @@ impl TryFrom<&str> for AuthorIdentifier {
 impl From<AuthorIdentifier> for String {
     fn from(id: AuthorIdentifier) -> Self {
         format!("{}{}", PREFIX, id.0)
+    }
+}
+
+impl Serialize for AuthorIdentifier {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(&format!(
+            "{}/{}",
+            API_ROOT,
+            <AuthorIdentifier as Into<String>>::into(*self)
+        ))
     }
 }
 

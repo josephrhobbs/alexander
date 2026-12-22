@@ -2,11 +2,11 @@
 // License: MIT
 //! OpenAlex authorship.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{Author, AuthorPosition, Institution};
 
-#[derive(PartialEq, Eq, Clone, Deserialize, Debug)]
+#[derive(PartialEq, Eq, Clone, Serialize, Deserialize, Debug)]
 /// Authorship in the OpenAlex database.
 ///
 /// An `Authorship` is similar to, but very distinct from, an `Author`.  An `Author`

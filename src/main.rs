@@ -4,7 +4,13 @@
 
 mod config;
 
-use std::{env::home_dir, fs::read_to_string, process::exit, time::Duration};
+use std::{
+    env::home_dir,
+    fs::{File, read_to_string},
+    path::PathBuf,
+    process::exit,
+    time::Duration,
+};
 
 use colored::*;
 
@@ -18,7 +24,7 @@ use openalex::{RequestBuilder, Response};
 
 use config::Configuration;
 
-fn read_config_or_exit() -> Configuration {
+fn read_config_or_exit() -> (Configuration, PathBuf) {
     let home = home_dir().unwrap_or_else(|| {
         println!(
             "{} could not find home directory",
@@ -26,7 +32,8 @@ fn read_config_or_exit() -> Configuration {
         );
         exit(1);
     });
-    let filepath = home.join(".config").join("alexander").join("alex.toml");
+    let alex_dir = home.join(".config").join("alexander");
+    let filepath = alex_dir.join("alex.toml");
     let config = read_to_string(&filepath).unwrap_or_else(|_| {
         println!(
             "{} could not read configuration file at {}",
@@ -36,19 +43,27 @@ fn read_config_or_exit() -> Configuration {
         exit(1);
     });
 
-    toml::from_str(&config).unwrap_or_else(|_| {
-        println!(
-            "{} could not parse configuration file",
-            "[error]".bright_red().bold()
-        );
-        exit(2);
-    })
+    (
+        toml::from_str(&config).unwrap_or_else(|_| {
+            println!(
+                "{} could not parse configuration file",
+                "[error]".bright_red().bold()
+            );
+            exit(2);
+        }),
+        alex_dir,
+    )
 }
 
 #[tokio::main]
 async fn main() {
-    let config: Configuration = read_config_or_exit();
+    let (config, alex_dir): (Configuration, PathBuf) = read_config_or_exit();
 
+    refresh(config, alex_dir).await;
+}
+
+/// Refresh the publications index.
+async fn refresh(config: Configuration, alex_dir: PathBuf) {
     let multi = MultiProgress::new();
     let style = ProgressStyle::default_spinner()
         .template("{spinner:.green} {msg}")
@@ -88,14 +103,18 @@ async fn main() {
         });
     }
 
-    let mut all_results = 0;
+    let mut all_results = Vec::new();
     while let Some(result) = tasks.join_next().await {
         match result {
-            Ok(Some(Response::WorkResults(r))) => all_results += r.len(),
+            Ok(Some(Response::WorkResults(r))) => all_results.extend(r),
             Ok(Some(_)) => (),
             Ok(None) => (),
             Err(_) => (),
         }
     }
-    println!("fetched {} publications", all_results);
+    println!("fetched {} publications", all_results.len());
+    let response = Response::WorkResults(all_results);
+
+    let file = File::create(alex_dir.join("publications.json")).unwrap();
+    serde_json::to_writer_pretty(file, &response).unwrap();
 }

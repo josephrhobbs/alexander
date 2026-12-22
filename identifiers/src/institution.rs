@@ -2,9 +2,9 @@
 // License: MIT
 //! Institution identifier.
 
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::IdentifierError;
+use crate::{API_ROOT, IdentifierError};
 
 /// Institution prefix.
 const PREFIX: char = 'I';
@@ -35,6 +35,19 @@ impl TryFrom<&str> for InstitutionIdentifier {
 impl From<InstitutionIdentifier> for String {
     fn from(id: InstitutionIdentifier) -> Self {
         format!("{}{}", PREFIX, id.0)
+    }
+}
+
+impl Serialize for InstitutionIdentifier {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(&format!(
+            "{}/{}",
+            API_ROOT,
+            <InstitutionIdentifier as Into<String>>::into(*self)
+        ))
     }
 }
 

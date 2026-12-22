@@ -4,7 +4,7 @@
 
 use entities::{Author, Institution, Metadata, Work};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize, Debug)]
 #[serde(untagged)]
@@ -23,7 +23,7 @@ pub enum PaginatedResponse {
     Institution(Institution),
 }
 
-#[derive(Clone, Deserialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(untagged)]
 /// Depaginated OpenAlex API response.
 pub enum Response {

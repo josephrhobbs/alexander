@@ -2,9 +2,9 @@
 // License: MIT
 //! Work identifier.
 
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::IdentifierError;
+use crate::{API_ROOT, IdentifierError};
 
 /// Work prefix.
 const PREFIX: char = 'W';
@@ -35,6 +35,19 @@ impl TryFrom<&str> for WorkIdentifier {
 impl From<WorkIdentifier> for String {
     fn from(id: WorkIdentifier) -> Self {
         format!("{}{}", PREFIX, id.0)
+    }
+}
+
+impl Serialize for WorkIdentifier {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(&format!(
+            "{}/{}",
+            API_ROOT,
+            <WorkIdentifier as Into<String>>::into(*self)
+        ))
     }
 }
 

@@ -2,11 +2,11 @@
 // License: MIT
 //! OpenAlex author.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use identifiers::AuthorIdentifier;
 
-#[derive(PartialEq, Eq, Clone, Deserialize, Debug)]
+#[derive(PartialEq, Eq, Clone, Serialize, Deserialize, Debug)]
 /// Author in the OpenAlex database.
 pub struct Author {
     /// Unique identifier.

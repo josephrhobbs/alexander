@@ -11,3 +11,6 @@ pub use author::AuthorIdentifier;
 pub use error::IdentifierError;
 pub use institution::InstitutionIdentifier;
 pub use work::WorkIdentifier;
+
+/// Root for OpenAlex API identifiers.
+pub const API_ROOT: &str = "https://openalex.org";
