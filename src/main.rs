@@ -5,8 +5,8 @@
 mod config;
 
 use std::{
-    env::home_dir,
-    fs::{File, read_to_string},
+    env::{args, home_dir},
+    fs::{File, read_to_string, rename},
     path::PathBuf,
     process::exit,
     time::Duration,
@@ -23,6 +23,12 @@ use identifiers::AuthorIdentifier;
 use openalex::{RequestBuilder, Response};
 
 use config::Configuration;
+
+/// Publications index.
+const PUBLICATIONS_JSON: &str = "publications.json";
+
+/// Temporary publications index (supporting atomic indexing).
+const PUBLICATIONS_JSON_TMP: &str = "publications.json.tmp";
 
 fn read_config_or_exit() -> (Configuration, PathBuf) {
     let home = home_dir().unwrap_or_else(|| {
@@ -53,13 +59,6 @@ fn read_config_or_exit() -> (Configuration, PathBuf) {
         }),
         alex_dir,
     )
-}
-
-#[tokio::main]
-async fn main() {
-    let (config, alex_dir): (Configuration, PathBuf) = read_config_or_exit();
-
-    refresh(config, alex_dir).await;
 }
 
 /// Refresh the publications index.
@@ -115,6 +114,26 @@ async fn refresh(config: Configuration, alex_dir: PathBuf) {
     println!("fetched {} publications", all_results.len());
     let response = Response::WorkResults(all_results);
 
-    let file = File::create(alex_dir.join("publications.json")).unwrap();
+    let file = File::create(alex_dir.join(PUBLICATIONS_JSON_TMP)).unwrap();
     serde_json::to_writer_pretty(file, &response).unwrap();
+    rename(
+        alex_dir.join(PUBLICATIONS_JSON_TMP),
+        alex_dir.join(PUBLICATIONS_JSON),
+    )
+    .unwrap();
+}
+
+#[tokio::main]
+async fn main() {
+    let (config, alex_dir): (Configuration, PathBuf) = read_config_or_exit();
+
+    if let Some(arg) = args().nth(1) {
+        match arg.as_str() {
+            "refresh" => refresh(config, alex_dir).await,
+            "help" => println!("help menu coming soon"),
+            _ => println!("type `alex help` for help"),
+        }
+    } else {
+        println!("paper of the day coming soon");
+    }
 }
