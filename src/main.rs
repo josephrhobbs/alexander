@@ -14,7 +14,7 @@ use tokio::task::JoinSet;
 
 use identifiers::AuthorIdentifier;
 
-use openalex::RequestBuilder;
+use openalex::{RequestBuilder, Response};
 
 use config::Configuration;
 
@@ -88,11 +88,14 @@ async fn main() {
         });
     }
 
+    let mut all_results = 0;
     while let Some(result) = tasks.join_next().await {
         match result {
-            Ok(Some(_result)) => (),
+            Ok(Some(Response::WorkResults(r))) => all_results += r.len(),
+            Ok(Some(_)) => (),
             Ok(None) => (),
             Err(_) => (),
         }
     }
+    println!("fetched {} publications", all_results);
 }
