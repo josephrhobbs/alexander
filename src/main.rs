@@ -14,9 +14,15 @@ use std::{
 
 use colored::*;
 
+use comfy_table::{Attribute, Cell, Color, Row, Table};
+
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
 
+use rand::prelude::*;
+
 use tokio::task::JoinSet;
+
+use entities::{AuthorPosition, Work};
 
 use identifiers::AuthorIdentifier;
 
@@ -123,6 +129,62 @@ async fn refresh(config: Configuration, alex_dir: PathBuf) {
     .unwrap();
 }
 
+fn pretty_print(work: Work) {
+    let mut table = Table::new();
+    table.set_header(vec!["Attribute", "Value"]);
+
+    // Format identifier as URL
+    table.add_row(vec![
+        "OpenAlex",
+        &serde_json::to_string(&work.id).unwrap().trim_matches('"'),
+    ]);
+
+    // Color title
+    if let Some(name) = work.title {
+        table.add_row(Row::from(vec![
+            Cell::new("Title")
+                .fg(Color::Green)
+                .add_attribute(Attribute::Bold),
+            Cell::new(name)
+                .fg(Color::Green)
+                .add_attribute(Attribute::Bold),
+        ]));
+    }
+
+    if let Some(authorships) = work.authorships {
+        for authorship in authorships {
+            let author = format!(
+                "{} // {}",
+                authorship.author.display_name,
+                if let Some(i) = authorship.institutions {
+                    if let Some(inst) = i.iter().next() {
+                        if let Some(ref d) = inst.display_name {
+                            d.clone()
+                        } else {
+                            "unknown".to_string()
+                        }
+                    } else {
+                        "unaffiliated".to_string()
+                    }
+                } else {
+                    "unaffiliated".to_string()
+                },
+            );
+            let row = if authorship.author_position == AuthorPosition::First {
+                Row::from(vec![
+                    Cell::new("Author").add_attribute(Attribute::Bold),
+                    Cell::new(&author).add_attribute(Attribute::Bold),
+                ])
+            } else {
+                Row::from(vec!["Author", &author])
+            };
+            table.add_row(row);
+        }
+    }
+
+    println!("{}", table);
+}
+
 #[tokio::main]
 async fn main() {
     let (config, alex_dir): (Configuration, PathBuf) = read_config_or_exit();
@@ -134,6 +196,27 @@ async fn main() {
             _ => println!("type `alex help` for help"),
         }
     } else {
-        println!("paper of the day coming soon");
+        let index = alex_dir.join(PUBLICATIONS_JSON);
+        let all_results: Response =
+            serde_json::from_str(&read_to_string(&index).unwrap_or_else(|_| {
+                println!("{} could not read index", "[error]".bright_red().bold());
+                exit(3);
+            }))
+            .unwrap_or_else(|_| {
+                println!("{} could not parse index", "[error]".bright_red().bold());
+                exit(4);
+            });
+        let options = match all_results {
+            Response::WorkResults(v) => v,
+            _ => unreachable!(),
+        };
+
+        let mut rng = rand::rng();
+        let work = options.choose(&mut rng);
+        if let Some(work) = work {
+            pretty_print(work.clone());
+        } else {
+            println!("no papers available");
+        }
     }
 }

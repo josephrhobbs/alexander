@@ -62,8 +62,8 @@ impl<'d> Deserialize<'d> for WorkIdentifier {
             .rsplit('/')
             .next()
             .ok_or(serde::de::Error::custom("no identifier"))?;
-        Ok(<WorkIdentifier as TryFrom<&str>>::try_from(id)
-            .map_err(|_| serde::de::Error::custom("cannot parse as identifier"))?)
+        <WorkIdentifier as TryFrom<&str>>::try_from(id)
+            .map_err(|_| serde::de::Error::custom("cannot parse as identifier"))
     }
 }
 

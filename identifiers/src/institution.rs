@@ -62,8 +62,8 @@ impl<'d> Deserialize<'d> for InstitutionIdentifier {
             .rsplit('/')
             .next()
             .ok_or(serde::de::Error::custom("no identifier"))?;
-        Ok(<InstitutionIdentifier as TryFrom<&str>>::try_from(id)
-            .map_err(|_| serde::de::Error::custom("cannot parse as identifier"))?)
+        <InstitutionIdentifier as TryFrom<&str>>::try_from(id)
+            .map_err(|_| serde::de::Error::custom("cannot parse as identifier"))
     }
 }
 
