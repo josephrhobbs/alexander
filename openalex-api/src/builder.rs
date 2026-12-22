@@ -129,12 +129,16 @@ impl RequestBuilder {
     }
 
     /// Make one or more API requests, returning the information found.
-    pub fn request(mut self) -> Option<Response> {
+    pub async fn request(mut self) -> Option<Response> {
+        // Pool connections
+        let client = reqwest::Client::new();
+
         let mut depaginated_results: Vec<Work> = Vec::new();
         loop {
             let url = self.url()?;
 
-            let response_str: String = reqwest::blocking::get(url).ok()?.text().ok()?;
+            let response = client.get(url).send().await.ok()?;
+            let response_str: String = response.text().await.ok()?;
             let response: PaginatedResponse = serde_json::from_str(&response_str).unwrap();
             // println!("response: {:#?}", response);
 
