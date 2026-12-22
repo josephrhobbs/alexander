@@ -1,0 +1,6 @@
+##############
+# .GITIGNORE #
+##############
+
+# Rust build artifacts
+**/target

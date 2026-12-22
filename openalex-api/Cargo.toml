@@ -1,0 +1,23 @@
+[package]
+name = "openalex-api"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "openalex"
+path = "src/lib.rs"
+
+[dependencies.entities]
+path = "../entities"
+
+[dependencies.identifiers]
+path = "../identifiers"
+
+[dependencies.reqwest]
+workspace = true
+
+[dependencies.serde]
+workspace = true
+
+[dependencies.serde_json]
+workspace = true
