@@ -4,13 +4,9 @@
 
 mod config;
 
-use std::{env::home_dir, fs::read_to_string, path::PathBuf, process::exit};
+use std::{env::home_dir, fs::read_to_string, process::exit};
 
 use colored::*;
-
-use openalex::{ApiKey, RequestBuilder};
-
-use identifiers::AuthorIdentifier;
 
 use config::Configuration;
 
@@ -42,5 +38,5 @@ fn read_config_or_exit() -> Configuration {
 }
 
 fn main() {
-    let config: Configuration = read_config_or_exit();
+    let _config: Configuration = read_config_or_exit();
 }
