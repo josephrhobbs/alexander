@@ -2,6 +2,8 @@
 // License: MIT
 //! Request builder.
 
+use std::{thread, time::Duration};
+
 use entities::{Cursor, Work};
 
 use identifiers::{AuthorIdentifier, InstitutionIdentifier, WorkIdentifier};
@@ -148,6 +150,9 @@ impl RequestBuilder {
                     depaginated_results.extend(results);
                     if let Some(c) = meta.next_cursor {
                         self.cursor = Some(c);
+
+                        // Avoid hitting rate limit
+                        thread::sleep(Duration::from_millis(100));
                     } else {
                         return Some(Response::WorkResults(depaginated_results));
                     }
